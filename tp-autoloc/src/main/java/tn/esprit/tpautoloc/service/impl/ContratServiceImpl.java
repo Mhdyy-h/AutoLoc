@@ -1,6 +1,8 @@
 package tn.esprit.tpautoloc.service.impl;
 
+import java.time.LocalDate;
 import java.util.List;
+import tn.esprit.tpautoloc.web.dto.ChiffreAffaireAgenceDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,5 +59,21 @@ public class ContratServiceImpl implements IContratService {
             throw new ResourceNotFoundException("Contrat", id);
         }
         contratRepository.deleteById(id);
+    }
+
+    // ---- Atelier 8 — JPQL ----
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ChiffreAffaireAgenceDTO> chiffreAffaireParAgence() {
+        return contratRepository.chiffreAffaireParAgence();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> trouverContratsAEcheanceProche(LocalDate aujourdhui, LocalDate dateLimite) {
+        return contratRepository.trouverContratsAEcheanceProche(aujourdhui, dateLimite).stream()
+                .map(contratMapper::toDto)
+                .toList();
     }
 }

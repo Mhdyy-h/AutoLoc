@@ -1,7 +1,9 @@
 package tn.esprit.tpautoloc.service.impl;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
+import tn.esprit.tpautoloc.domain.enums.CategorieVehicule;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -113,6 +115,28 @@ public class VehiculeServiceImpl implements IVehiculeService {
     public Page<VehiculeDTO> findByStatut(StatutVehicule statut, Pageable pageable) {
         return vehiculeRepository.findByStatut(statut, pageable)
                 .map(vehiculeMapper::toDto);
+    }
+
+    // ---- Atelier 8 — JPQL ----
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> rechercherVehiculesDisponibles(String ville, CategorieVehicule categorie,
+                                                            LocalDate dateDebut, LocalDate dateFin) {
+        if (!dateFin.isAfter(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin doit être postérieure à la date de début.");
+        }
+        return vehiculeRepository.rechercherVehiculesDisponibles(ville, categorie, dateDebut, dateFin).stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> trouverVehiculesAReleaser(LocalDate aujourdhui) {
+        return vehiculeRepository.trouverVehiculesAReleaser(aujourdhui).stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
     }
 
     // ---- règle de gestion ----

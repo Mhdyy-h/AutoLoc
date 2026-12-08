@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.tpautoloc.service.IContratService;
 import tn.esprit.tpautoloc.web.dto.ContratDTO;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDate;
 import java.util.List;
 
 @Tag(name = "Contrats", description = "Gestion des contrats de location")
@@ -62,5 +65,16 @@ public class ContratController {
     public ResponseEntity<Void> deleteById(@Parameter(description = "Identifiant du contrat") @PathVariable Long id) {
         contratService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // ---- Atelier 8 — JPQL ----
+
+    @Operation(summary = "Contrats arrivant à échéance dans l'intervalle (JPQL)")
+    @ApiResponse(responseCode = "200", description = "Contrats à échéance proche")
+    @GetMapping("/echeance-proche")
+    public ResponseEntity<List<ContratDTO>> trouverContratsAEcheanceProche(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate aujourdhui,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateLimite) {
+        return ResponseEntity.ok(contratService.trouverContratsAEcheanceProche(aujourdhui, dateLimite));
     }
 }

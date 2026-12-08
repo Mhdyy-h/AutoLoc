@@ -2,6 +2,8 @@ package tn.esprit.tpautoloc.service.impl;
 
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.data.domain.Pageable;
+import tn.esprit.tpautoloc.web.dto.TopClientDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -139,6 +141,12 @@ public class ReservationServiceImpl implements IReservationService {
         reservation.setStatut(StatutReservation.ANNULEE);
         reservationSubject.notifierAnnulation(reservation);
         return reservation;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TopClientDTO> topClients(Pageable pageable) {
+        return reservationRepository.topClients(pageable);
     }
 
     // ---- règle de gestion ----

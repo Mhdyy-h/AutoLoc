@@ -10,10 +10,13 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.format.annotation.DateTimeFormat;
+import tn.esprit.tpautoloc.domain.enums.CategorieVehicule;
 import tn.esprit.tpautoloc.domain.enums.StatutVehicule;
 import tn.esprit.tpautoloc.service.IVehiculeService;
 import tn.esprit.tpautoloc.web.dto.VehiculeDTO;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Tag(name = "Vehicules", description = "Gestion du parc de véhicules")
@@ -110,5 +113,28 @@ public class VehiculeController {
             @RequestParam(defaultValue = "5") int size) {
         Page<VehiculeDTO> vehicules = vehiculeService.findByStatut(statut, PageRequest.of(page, size));
         return ResponseEntity.ok(vehicules);
+    }
+
+    // ---- Atelier 8 — JPQL ----
+
+    @Operation(summary = "Véhicules disponibles par ville, catégorie et période (JPQL)")
+    @ApiResponse(responseCode = "200", description = "Liste des véhicules disponibles")
+    @ApiResponse(responseCode = "400", description = "Période invalide")
+    @GetMapping("/disponibles")
+    public ResponseEntity<List<VehiculeDTO>> rechercherDisponibles(
+            @RequestParam String ville,
+            @RequestParam CategorieVehicule categorie,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return ResponseEntity.ok(vehiculeService.rechercherVehiculesDisponibles(ville, categorie, dateDebut, dateFin));
+    }
+
+    @Operation(summary = "Véhicules à libérer (réservation terminée) (JPQL)")
+    @ApiResponse(responseCode = "200", description = "Liste des véhicules à libérer")
+    @GetMapping("/a-liberer")
+    public ResponseEntity<List<VehiculeDTO>> trouverVehiculesAReleaser(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate aujourdhui) {
+        LocalDate date = aujourdhui != null ? aujourdhui : LocalDate.now();
+        return ResponseEntity.ok(vehiculeService.trouverVehiculesAReleaser(date));
     }
 }
