@@ -101,9 +101,15 @@ class Atelier8JpqlTests {
         Client c = client("cliJpql2");
         reservation(c, loue, D1, D2, StatutReservation.CONFIRMEE);
 
-        assertTrue(vehiculeRepository.trouverVehiculesAReleaser(D2).stream()
+        // dateFin dépassée → à libérer ; dateFin = aujourd'hui → pas encore
+        assertTrue(vehiculeRepository.trouverVehiculesAReleaser(D2.plusDays(1)).stream()
                 .anyMatch(v -> v.getIdVehicule().equals(loue.getIdVehicule())));
-        assertTrue(vehiculeRepository.trouverVehiculesAReleaser(D2.minusDays(1)).stream()
+        assertTrue(vehiculeRepository.trouverVehiculesAReleaser(D2).stream()
+                .noneMatch(v -> v.getIdVehicule().equals(loue.getIdVehicule())));
+
+        // une autre réservation CONFIRMEE en cours → ne pas libérer
+        reservation(c, loue, D2.plusDays(1), D2.plusDays(5), StatutReservation.CONFIRMEE);
+        assertTrue(vehiculeRepository.trouverVehiculesAReleaser(D2.plusDays(2)).stream()
                 .noneMatch(v -> v.getIdVehicule().equals(loue.getIdVehicule())));
     }
 

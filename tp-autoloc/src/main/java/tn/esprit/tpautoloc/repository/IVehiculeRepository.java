@@ -33,9 +33,6 @@ public interface IVehiculeRepository extends JpaRepository<Vehicule, Long> {
 
     // ---- Partie II — JPQL ----
 
-    // 7.1 : véhicules DISPONIBLES d'une ville/catégorie, sans réservation active (EN_ATTENTE/CONFIRMEE)
-    // qui chevauche [dateDebut, dateFin]. Bornes qui se touchent = pas de chevauchement
-    // (une réservation qui finit le jour où la nouvelle commence ne bloque pas).
     @Query("""
             SELECT v FROM Vehicule v
             WHERE v.agence.ville = :ville
@@ -55,12 +52,17 @@ public interface IVehiculeRepository extends JpaRepository<Vehicule, Long> {
             @Param("dateDebut") LocalDate dateDebut,
             @Param("dateFin") LocalDate dateFin);
 
-    // 7.2 : véhicules LOUE dont une réservation CONFIRMEE est terminée (dateFin <= aujourd'hui) → à libérer
+
     @Query("""
-            SELECT DISTINCT r.vehicule FROM Reservation r
+            SELECT DISTINCT v FROM Vehicule v JOIN v.reservations r
             WHERE r.statut = tn.esprit.tpautoloc.domain.enums.StatutReservation.CONFIRMEE
-              AND r.dateFin <= :aujourdhui
-              AND r.vehicule.statut = tn.esprit.tpautoloc.domain.enums.StatutVehicule.LOUE
+              AND r.dateFin < :aujourdhui
+              AND NOT EXISTS (
+                  SELECT a FROM Reservation a
+                  WHERE a.vehicule = v
+                    AND a.statut = tn.esprit.tpautoloc.domain.enums.StatutReservation.CONFIRMEE
+                    AND a.dateDebut <= :aujourdhui
+                    AND a.dateFin >= :aujourdhui)
             """)
     List<Vehicule> trouverVehiculesAReleaser(@Param("aujourdhui") LocalDate aujourdhui);
 }

@@ -134,7 +134,7 @@ public class VehiculeController {
     @GetMapping("/a-liberer")
     public ResponseEntity<List<VehiculeDTO>> trouverVehiculesAReleaser(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate aujourdhui) {
-        LocalDate date = aujourdhui != null ? aujourdhui : LocalDate.now();
+        LocalDate date = aujourdhui != null ? aujourdhui : LocalDate.now(java.time.ZoneId.systemDefault());
         return ResponseEntity.ok(vehiculeService.trouverVehiculesAReleaser(date));
     }
 }

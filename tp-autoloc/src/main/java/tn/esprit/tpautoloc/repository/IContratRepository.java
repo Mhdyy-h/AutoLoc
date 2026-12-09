@@ -12,8 +12,7 @@ public interface IContratRepository extends JpaRepository<Contrat, Long> {
 
     // ---- Partie II — JPQL ----
 
-    // 9.1 : CA par agence = SUM(montantTotal) des contrats valides (valide = true),
-    // l'agence étant celle du véhicule de la réservation liée au contrat.
+
     @Query("""
             SELECT new tn.esprit.tpautoloc.web.dto.ChiffreAffaireAgenceDTO(
                 a.idAgence, a.nom, CAST(SUM(c.montantTotal) AS BigDecimal))
@@ -24,8 +23,7 @@ public interface IContratRepository extends JpaRepository<Contrat, Long> {
             """)
     List<ChiffreAffaireAgenceDTO> chiffreAffaireParAgence();
 
-    // 9.2 : Contrat n'a pas de date d'échéance → on retient la date de fin
-    // de la réservation associée comme échéance du contrat.
+
     @Query("""
             SELECT c FROM Contrat c
             WHERE c.valide = true

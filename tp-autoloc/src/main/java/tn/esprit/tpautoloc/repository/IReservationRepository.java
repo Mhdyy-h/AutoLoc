@@ -26,7 +26,6 @@ public interface IReservationRepository extends JpaRepository<Reservation, Long>
 
     // ---- Partie II — JPQL ----
 
-    // 8.1 : clients classés par nombre de réservations (décroissant). Limiter via PageRequest.of(0, 5).
     @Query("""
             SELECT new tn.esprit.tpautoloc.web.dto.TopClientDTO(c.idClient, c.nom, c.prenom, COUNT(r))
             FROM Reservation r JOIN r.client c

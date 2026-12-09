@@ -112,7 +112,7 @@ class Atelier8QueryMethodsTests {
         c.setEmail("ali.a8@autoloc.tn");
         c.setTelephone("22000111");
         c.setNumPermis("PERM-A8-999");
-        c.setDateInscription(LocalDate.now());
+        c.setDateInscription(LocalDate.now(java.time.ZoneId.systemDefault()));
         clientRepository.save(c);
 
         assertTrue(clientRepository.findByEmail("ali.a8@autoloc.tn").isPresent());
